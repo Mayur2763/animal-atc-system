@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>ATC System</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, Helvetica, sans-serif;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+}
+
+.container{
+width:1200px;
+margin:auto;
+padding:40px;
+}
+
+.header{
+display:flex;
+align-items:center;
+margin-bottom:30px;
+}
+
+.logo{
+width:60px;
+height:60px;
+border-radius:15px;
+background:linear-gradient(45deg,#4facfe,#00f2fe);
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+font-size:20px;
+margin-right:15px;
+}
+
+.title{
+font-size:28px;
+font-weight:bold;
+}
+
+.subtitle{
+color:#b5c7d3;
+font-size:14px;
+}
+
+.dashboard{
+display:flex;
+gap:30px;
+}
+
+.left-panel{
+flex:1;
+background:#111c2e;
+padding:25px;
+border-radius:15px;
+box-shadow:0px 10px 20px rgba(0,0,0,0.4);
+}
+
+.right-panel{
+width:350px;
+background:#111c2e;
+padding:25px;
+border-radius:15px;
+box-shadow:0px 10px 20px rgba(0,0,0,0.4);
+}
+
+.upload-box{
+height:260px;
+background:#1a263b;
+border-radius:10px;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#8aa4c3;
+margin-bottom:20px;
+overflow:hidden;
+position:relative;
+}
+
+.upload-box img, video{
+width:100%;
+height:100%;
+object-fit:contain;
+border-radius:10px;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:8px;
+font-size:15px;
+margin-top:10px;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+.choose{
+background:linear-gradient(45deg,#4facfe,#00f2fe);
+color:white;
+}
+
+.analyze{
+background:linear-gradient(45deg,#00c9ff,#92fe9d);
+}
+
+.download{
+background:#f1c40f;
+color:black;
+}
+
+.camera-btn{
+background:linear-gradient(45deg,#ff7e5f,#feb47b);
+color:white;
+}
+
+.result-table{
+margin-top:20px;
+width:100%;
+border-collapse:collapse;
+}
+
+.result-table td{
+padding:12px;
+border-bottom:1px solid #2a3a55;
+}
+
+.result-table td:first-child{
+color:#9bb4d4;
+}
+
+.score{
+margin-top:20px;
+padding:15px;
+background:#27ae60;
+border-radius:8px;
+font-size:24px;
+text-align:center;
+font-weight:bold;
+}
+
+.measure{
+font-size:13px;
+color:#9bb4d4;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+
+<div class="logo">ATC</div>
+
+<div>
+<div class="title">ATC System</div>
+<div class="subtitle">AI-based Animal Type Classification</div>
+</div>
+
+</div>
+
+<div class="dashboard">
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+
+<h3>Upload / Capture cattle image</h3>
+
+<form id="form" action="/analyze" method="post" enctype="multipart/form-data">
+
+<div class="upload-box">
+
+{% if result_image %}
+<img id="preview" src="{{ result_image }}">
+{% else %}
+<video id="camera" autoplay style="display:none;"></video>
+<img id="preview" style="display:none;">
+<span id="placeholder">No image</span>
+{% endif %}
+
+</div>
+
+<input type="file" id="imageInput" name="image" accept="image/*" style="display:none">
+
+<button type="button" class="choose" onclick="selectImage()">Choose Image</button>
+
+<button type="button" class="camera-btn" onclick="startCamera()">Start Camera</button>
+
+<button type="button" class="analyze" onclick="captureImage()">Capture & Analyze</button>
+
+<button type="submit" class="analyze">Analyze Uploaded Image</button>
+
+<button type="button" class="download" onclick="downloadResult()">Download PDF Report</button>
+
+</form>
+
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+
+<h3>Results</h3>
+
+{% if score %}
+
+<table class="result-table">
+
+
+
+<tr>
+<td>
+Breed
+<div class="measure">{{breed}}</div>
+</td>
+</tr>
+
+
+<tr>
+<td>
+Body Length
+<div class="measure">{{length}} px (≈ {{length_cm}} cm)</div>
+</td>
+</tr>
+
+<tr>
+<td>
+Height at Withers
+<div class="measure">{{height}} px (≈ {{height_cm}} cm)</div>
+</td>
+</tr>
+
+<tr>
+<td>
+Chest Width
+<div class="measure">{{chest}} px (≈ {{chest_cm}} cm)</div>
+</td>
+</tr>
+
+
+<tr>
+<td>
+Body Depth
+<div class="measure">{{body_depth}} px</div>
+</td>
+</tr>
+
+<tr>
+<td>
+Heart Girth
+<div class="measure">{{heart_girth}} px</div>
+</td>
+</tr>
+
+<tr>
+<td>
+Rump Width
+<div class="measure">{{rump_width}} px</div>
+</td>
+</tr>
+
+<tr>
+<td>
+Aspect Ratio
+<div class="measure">{{aspect_ratio}}</div>
+</td>
+</tr>
+
+<tr>
+<td>
+Compactness
+<div class="measure">{{compactness}}</div>
+</td>
+</tr>
+
+<tr>
+<td>
+Rump Angle
+<div class="measure">{{rump}}°</div>
+</td>
+</tr>
+
+
+
+
+
+
+</table>
+
+<div class="score">
+ATC Score : {{score}}
+</div>
+
+{% else %}
+
+<p>No data</p>
+<p>Upload or capture an image</p>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+<!-- JS -->
+<script>
+
+let video = document.getElementById("camera");
+
+function selectImage(){
+    document.getElementById("imageInput").click();
+}
+
+document.getElementById("imageInput").addEventListener("change", function(event){
+
+let file = event.target.files[0];
+
+if(file){
+
+let reader = new FileReader();
+
+reader.onload = function(e){
+
+document.getElementById("preview").src = e.target.result;
+document.getElementById("preview").style.display = "block";
+
+document.getElementById("camera").style.display = "none";
+
+let placeholder = document.getElementById("placeholder");
+if(placeholder) placeholder.style.display="none";
+
+};
+
+reader.readAsDataURL(file);
+
+}
+
+});
+
+function startCamera(){
+
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+
+video.srcObject = stream;
+video.style.display = "block";
+
+document.getElementById("preview").style.display = "none";
+
+let placeholder = document.getElementById("placeholder");
+if(placeholder) placeholder.style.display="none";
+
+})
+.catch(err => {
+alert("Camera access denied ❌");
+});
+
+}
+
+function captureImage(){
+
+let canvas = document.createElement("canvas");
+let context = canvas.getContext("2d");
+
+canvas.width = video.videoWidth;
+canvas.height = video.videoHeight;
+
+context.drawImage(video, 0, 0);
+
+let imageData = canvas.toDataURL("image/jpeg");
+
+fetch("/capture_browser", {
+method: "POST",
+body: JSON.stringify({ image: imageData }),
+headers: {
+"Content-Type": "application/json"
+}
+})
+.then(response => response.text())
+.then(html => {
+document.open();
+document.write(html);
+document.close();
+});
+
+}
+
+function downloadResult(){
+    window.location.href = "{{ pdf_file }}";
+}
+
+</script>
+
+</body>
+
+</html>

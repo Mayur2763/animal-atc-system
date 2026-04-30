@@ -1,0 +1,17 @@
+# models
+*.pt
+*.h5
+
+# python
+__pycache__/
+*.pyc
+
+# datasets
+dataset_detection/
+dataset_breed/
+
+# outputs
+runs/
+
+# uploads
+web/static/uploads/

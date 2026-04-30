@@ -1,0 +1,9 @@
+*.pt
+*.h5
+__pycache__/
+*.pyc
+
+web/static/uploads/
+dataset_detection/
+dataset_breed/
+runs/
